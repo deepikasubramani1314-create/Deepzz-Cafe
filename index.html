@@ -286,25 +286,21 @@ let cats=["All","Juices","Biryani","Fried Rice","Maggi","Rolls","Snacks",];
 let curCat="All", cart={};
 let orders = [];
 async function loadOrders(){
+  // 1. First local la irunthu eduthuko di - ithu thaan mukkiyam!
   let local = JSON.parse(localStorage.getItem('deepzz_orders') || '[]');
-  orders = local;
-  try{
-    let url = currentRole=="admin" ? "http://localhost:5000/api/orders" : `http://localhost:5000/api/orders/${currentUser.phone}`;
-    let res = await fetch(url);
-    let data = await res.json();
-    if(data && data.length > 0){
-      // Backend + Local rendu um serthu kaatu - duplicate varathu
-      let all = [...local];
-      data.forEach(o=>{
-        let nid = o.id || o._id;
-        if(!all.find(x=>String(x.id)==String(nid))){
-          all.push({...o, id: nid, status: o.status || 'Preparing'});
-        }
-      });
-      orders = all;
-      localStorage.setItem('deepzz_orders', JSON.stringify(orders));
+  if(local.length > 0){
+    orders = local;
+  }
+ // 2. Aprom backend la iruntha eduthuko
+  try{ 
+    let r = await fetch("http://localhost:5000/api/orders"); 
+    if(r.ok){
+      let backendOrders = await r.json();
+      if(backendOrders.length > 0) orders = backendOrders;
     }
   }catch(e){}
+  renderAdmin(); 
+  renderMyOrders();
 }
 async function showStock(){
   let items = menuItems.map((m,i)=>({ _id:i, name:m.name, price:m.price, stock: stockData[m.name] ?? 20 }));
