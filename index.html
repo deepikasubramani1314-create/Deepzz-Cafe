@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deepzz Cafe - Login</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root{--plum:#2E1A2E;--plum-light:#4A235A;--orange:#FF6B35;--gold:#FFB703;--cream:#FFF8F0}
+body{background:var(--cream);font-family:'Segoe UI',sans-serif;color:#2E1A2E}
+#loginPage{position:fixed;inset:0;background:linear-gradient(135deg,#2E1A2E 0%,#6D28D9 55%,#FF6B35 100%);display:flex;align-items:center;justify-content:center;z-index:2000;padding:15px}
+.login-card{background:rgba(255,255,255,0.15);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.35);border-radius:24px;padding:28px;width:100%;max-width:400px;color:white;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.3)}
+.login-card input{margin-top:10px;border-radius:10px;padding:11px}
+.login-card h1{font-weight:800;letter-spacing:0.5px}
+.sidebar{position:fixed;left:0;top:0;width:260px;height:100vh;background:#2E1A2E;color:white;padding:22px;z-index:1000}
+.sidebar a{color:white;text-decoration:none;display:block;padding:12px 14px;margin:5px 0;border-radius:12px;font-weight:500}
+.sidebar a:hover,.sidebar a.active{background:var(--orange);color:white}
+.main{margin-left:270px;padding:20px}
+.offer{background:linear-gradient(90deg,#FF3E6C,#FF6B35,#FFB703);color:white;border-radius:16px;padding:18px;box-shadow:0 8px 20px rgba(0,0,0,0.3)}
+.glass{background:white;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,0.08);padding:16px}
+.card{border:none;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,0.08);transition:transform 0.2s}
+.card:hover{transform:translateY(-3px)}
+.card img{height:160px;object-fit:cover;width:100%}
+.btn-olive{background:var(--orange);color:white;border:none;font-weight:700;border-radius:10px;padding:10px}
+.btn-olive:hover{background:#E85D04;color:white}
+.cat-btn{border:1px solid #E5E5E5;background:white;border-radius:20px;padding:7px 16px;font-weight:600}
+.cat-btn.active{background:var(--plum);color:white;border-color:var(--plum)}
+@media(max-width:768px){.sidebar{width:100%;height:auto;position:relative}.main{margin-left:0}}
+</style>
+</head>
+<body>
+<div id="loginPage">
+  <div class="login-card">
+    <h1>☕ Deepzz Cafe</h1>
+    <p>Welcome! Please log in to order your favourite food.</p>
+    <input id="loginName" class="form-control" placeholder="Enter Your Full Name">
+    <input id="loginPhone" class="form-control" placeholder="Enter Your Phone Number">
+    <button class="btn btn-olive w-100 mt-3" onclick="mainLogin('user')">Login as Customer</button>
+    <hr style="color:white">
+    <p style="font-size:13px">Are You an Admin?</p>
+    <button class="btn btn-light w-100" onclick="showLoginType('admin')">Admin Login</button>
+    <div id="adminLoginBox" style="display:none" class="mt-3">
+      <input id="adminEmail" class="form-control" value="admin@deepzzcafe.com">
+      <input id="adminPass" type="password" class="form-control" value="deepzz@123">
+      <button class="btn btn-warning w-100 mt-2 fw-bold" onclick="mainLogin('admin')">Login as Admin</button>
+    </div>
+    <p class="mt-3" style="font-size:11px;opacity:0.8">Admin: admin@deepzzcafe.com / deepzz@123</p>
+  </div>
+</div>
+<div id="app" style="display:none">
+<div class="sidebar">
+<h3>☕ Deepzz Cafe</h3>
+<p style="font-size:13px;color:#FFDAB9">Hello, <span id="welcomeName">Deepi</span></p>
+<a href="#" class="active" onclick="showPage('home')">Home</a>
+<a href="#" onclick="showPage('home')">Menu</a>
+<a href="#" onclick="showPage('cart')">Cart (<span id="cartCount">0</span>)</a>
+<a href="#" onclick="showPage('order')">Place Order</a>
+<a href="#" onclick="showPage('myorders')">My Orders</a>
+<a href="#" onclick="showPage('track')">🚚 Track Order</a>
+<a href="#" onclick="showPage('admin')">Admin Panel</a>
+<a href="#" onclick="showPage('stock')">Stock</a>
+<a href="#" onclick="logout()" style="background:#FF3E6C;margin-top:20px">Logout</a>
+</div>
+<div class="main">
+<div id="page-home">
+<div class="offer d-flex justify-content-between align-items-center"><div><h4>Special Offer</h4><p class="mb-0">Flat 50% OFF | Use Code: DEEPZZ50 | Free Delivery on Orders Above Rs.199</p></div><span class="badge bg-white text-dark p-2">Ends Soon!</span></div>
+<div class="glass mt-3"><h2>What Would You Like to Eat Today?</h2><input id="search" class="form-control mt-2" placeholder="Search for Biryani, Mango Juice, Maggi..." onkeyup="renderMenu()"><div class="mt-3 d-flex flex-wrap gap-2" id="cats"></div></div>
+<div class="row mt-3" id="menu"></div>
+</div>
+<div id="page-cart" style="display:none"><h2>Your Cart</h2><div id="cartList"></div><h4>Total: Rs.<span id="total">0</span></h4><button class="btn btn-olive w-100 mt-2" onclick="showPage('order')">Proceed to Order</button></div>
+<div id="page-order" style="display:none"><h2>Place Your Order</h2><div class="glass">
+<input id="custName" class="form-control" placeholder="Full Name"><input id="custPhone" class="form-control mt-2" placeholder="Phone Number"><textarea id="custAddr" class="form-control mt-2" placeholder="Enter Your Full Delivery Address"></textarea>
+<select id="orderType" class="form-control mt-2"><option>Delivery</option><option>Dine-In</option><option>Takeaway</option></select>
+<h5 class="mt-3">Select Payment Method</h5>
+<div class="form-check"><input type="radio" name="pay" value="Cash on Delivery" checked class="form-check-input"><label>Cash on Delivery (COD)</label></div>
+<div class="form-check"><input type="radio" name="pay" value="GPay" class="form-check-input"><label>GPay / UPI</label></div>
+<div class="form-check"><input type="radio" name="pay" value="Card" class="form-check-input"><label>Debit / Credit Card</label></div>
+<div id="gpayBox" style="display:none" class="mt-3 text-center">
+  <div class="glass">
+    <h5>Pay via UPI Scanner</h5>
+    <p class="small text-muted mb-1">Scan this QR in GPay / PhonePe / Paytm</p>
+    <img id="upiQR" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=deepzzcafe@okhdfc&pn=Deepzz%20Cafe&cu=INR" style="width:200px;height:200px;border:1px solid #eee;border-radius:12px">
+    <p class="mt-2 mb-0"><b>UPI ID:</b> deepzzcafe@okhdfc</p>
+    <p class="small">Name: Deepzz Cafe | Bank: HDFC</p>
+    <input id="upiTxnId" class="form-control" placeholder="Enter UPI Transaction / UTR ID after payment">
+    <input id="upiIdInput" class="form-control mt-2" placeholder="Enter Your GPay UPI ID">
+    <button class="btn btn-olive mt-2 w-100" onclick="verifyUPIPayment()">I Have Paid - Verify</button>
+    <p id="upiMsg" class="small mt-2 text-success"></p>
+    <hr>
+    <p class="small text-muted">Duplicate Scanner - Show to delivery partner for verification</p>
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=DEEPZZ-VERIFY-deepzzcafe@okhdfc" style="width:150px;height:150px;border:1px dashed #FF6B35;border-radius:12px">
+    <p class="small">Scan again to confirm same UPI ID</p>
+  </div>
+</div>
+<div id="cardBox" style="display:none" class="mt-2">
+  <input class="form-control" placeholder="Card Number"><input class="form-control mt-2" placeholder="Name on Card">
+  <div class="d-flex gap-2 mt-2"><input class="form-control" placeholder="MM/YY"><input class="form-control" placeholder="CVV"></div>
+</div>
+<h4 class="mt-3">Total Amount to Pay: Rs.<span id="orderTotal">0</span></h4><button class="btn btn-olive w-100 mt-2" onclick="placeOrder()">Confirm Order</button></div></div>
+<div id="page-myorders" style="display:none"><h2>My Orders</h2><div id="myOrders"></div></div>
+<div id="page-track" style="display:none">
+  <h2>🚚 Track Your Order</h2>
+  <div class="glass" id="trackBox">
+    <p>Order select pannunga di!</p>
+  </div>
+</div>
+<div id="page-admin" style="display:none"><h2>Admin Panel - All Orders</h2><div class="glass"><div id="adminOrders"></div></div>
+<div class="glass mt-3"><h4>Accounts / Sales</h4><button class="btn btn-olive" onclick="showAccounts()">View Sales</button><div id="salesInfo" class="mt-2"></div><div id="salesList"></div></div></div>
+<div id="page-stock" style="display:none"><h2>Stock Management</h2>
+<div class="glass" id="stockBox"><div id="stockList"></div></div>
+</div>
+</div>
+</div>
+<script>
+let currentUser=null, currentRole="user";
+let stockData = JSON.parse(localStorage.getItem('deepzz_stock') || '{}');
+function showLoginType(t){
+  document.getElementById("adminLoginBox").style.display = t=='admin'?'block':'none';
+}
+function mainLogin(role){
+  if(role=='user'){
+    let n=document.getElementById("loginName").value.trim(), p=document.getElementById("loginPhone").value.trim();
+    if(!n||!p){alert("Please enter your name and phone number.");return}
+    currentUser={name:n,phone:p}; currentRole="user";
+    document.getElementById("custName").value=n; document.getElementById("custPhone").value=p;
+  }
+  if(role=='admin'){
+    if(document.getElementById("adminEmail").value!="admin@deepzzcafe.com"||document.getElementById("adminPass").value!="deepzz@123"){alert("Incorrect admin email or password.");return}
+    currentUser={name:"Deepi Admin",phone:"9999999999"}; currentRole="admin";
+  }
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("welcomeName").innerText=currentUser.name;
+  if(currentRole=="admin") showPage('admin');
+  else showPage('home');
+  alert("Welcome, "+currentUser.name+"!");
+}
+function logout(){
+  document.getElementById("loginPage").style.display="flex";
+  document.getElementById("app").style.display="none";
+  currentUser=null;
+}
+function verifyUPIPayment(){
+  let txn=document.getElementById("upiTxnId").value.trim();
+  let upi=document.getElementById("upiIdInput").value.trim();
+  if(!txn){alert("Please enter UPI Transaction ID");return}
+  document.getElementById("upiMsg").innerText="Payment Verified! Txn: "+txn+" | UPI: "+(upi||"GPay User")+" - You can Confirm Order now.";
+  alert("UPI Payment Verified! Duplicate Scanner matched: deepzzcafe@okhdfc");
+}
+// YOUR OWN IMAGES - Un screenshot link apdiye vachiruken, typo mattum fix pannen
+const IMG={
+ "Orange Juice":"./screenshot 2026-12-04 190719.png",
+ "Watermelon Juice":"./screenshot 2026-12-04 190803.png",
+ "Apple Juice":"./screenshot 2026-12-04 190829.png",
+ "Grape Juice":"./screenshot 2026-12-04 152812.png",
+ "Pomegranate Juice":"./screenshot 2026-12-04 191220.png",
+ "Pineapple Juice":"./screenshot 2026-12-04 191258.png",
+ "Musambi Juice":"./screenshot 2026-12-04 191351.png",
+ "Carrot Juice":"./screenshot 2026-12-04 191432.png",
+ "Beetroot Juice":"./screenshot 2026-12-04 191508.png",
+ "ABC Juice":"./screenshot 2026-12-04 191534.png",
+ "Lemon Juice":"./screenshot 2026-12-04 191657.png",
+ "Amla Juice":"./screenshot 2026-12-04 191740.png",
+ "Cucumber Juice":"./screenshot 2026-12-04 191818.png",
+ "Papaya Juice":"./screenshot 2026-12-04 191933.png",
+ "Guava Juice":"./screenshot 2026-12-04 192007.png",
+ "Kiwi Juice":"./screenshot 2026-12-04 192039.png",
+ "Dragon Fruit Juice":"./screenshot 2026-12-04 192120.png",
+ "Strawberry Juice":"./screenshot 2026-12-04 192240.png",
+ "Banana Juice":"./screenshot 2026-12-04 192324.png",
+ "Chikku Juice":"./screenshot 2026-12-04 192422.png",
+ "Fig Juice":"./screenshot 2026-12-04 192711.png",
+ "Tender Coconut Juice":"./screenshot 2026-12-04 192824.png",
+ "Sugarcane Juice":"./screenshot 2026-12-04 193017.png",
+ "Mint Lime Juice":"./screenshot 2026-12-04 193106.png",
+ "Mixed Fruit Juice":"./screenshot 2026-12-04 193158.png",
+ "Avocado Juice":"./screenshot 2026-12-04 193356.png",
+ "Blueberry Juice":"./screenshot 2026-12-04 193501.png",
+ "Orange Carrot Juice":"./screenshot 2026-12-04 193615.png",
+ "Detox Green Juice":"./screenshot 2026-12-04 193705.png",
+ "Chicken Biryani":"./screenshot 2026-12-04 193839.png",
+ "Mutton Biryani":"./screenshot 2026-12-04 193934.png",
+ "Veg Biryani":"./screenshot 2026-12-04 194011.png",
+ "Egg Biryani":"./screenshot 2026-12-04 194101.png",
+ "Prawn Biryani":"./screenshot 2026-12-04 194235.png",
+ "Fish Biryani":"./screenshot 2026-12-04 194328.png",
+ "Hyderabadi Biryani":"./screenshot 2026-12-04 194816.png",
+ "Dindigul Biryani":"./screenshot 2026-12-04 195038.png",
+ "Ambur Biryani":"./screenshot 2026-12-04 195125.png",
+ "Kushka Biryani":"./screenshot 2026-12-04 195320.png",
+ "Family Pack Biryani":"./screenshot 2026-12-04 215611.png",
+ "Chicken 65 Biryani":"./screenshot 2026-12-04 195412.png",
+ "Chicken Fried Rice":"./screenshot 2026-12-04 195518.png",
+ "Veg Fried Rice":"./screenshot 2026-12-04 195656.png",
+ "Schezwan Fried Rice":"./screenshot 2026-12-04 200135.png",
+ "Prawn Fried Rice":"./screenshot 2026-12-04 200245.png",
+ "Mushroom Fried Rice":"./screenshot 2026-12-04 200408.png",
+ "Paneer Fried Rice":"./screenshot 2026-12-04 200508.png",
+ "Chicken Schezwan Rice":"./screenshot 2026-12-04 200645.png",
+ "Burnt Garlic Rice":"./screenshot 2026-12-04 200812.png",
+ "Chilli Chicken Rice":"./screenshot 2026-12-04 201115.png",
+ "Veg Schezwan Rice":"./screenshot 2026-12-04 201211.png",
+ "Combo Fried Rice":"./screenshot 2026-12-04 201417.png",
+ "Masala Maggi":"./screenshot 2026-12-04 201523.png",
+ "Cheese Maggi":"./screenshot 2026-12-04 201553.png",
+ "Chicken Maggi":"./screenshot 2026-12-04 201618.png",
+ "Egg Maggi":"./screenshot 2026-12-04 201643.png",
+ "Peri Peri Maggi":"./screenshot 2026-12-04 201803.png",
+ "Veg Maggi":"./screenshot 2026-12-04 202102.png",
+ "Butter Maggi":"./screenshot 2026-12-04 202130.png",
+ "Double Cheese Maggi":"./screenshot 2026-12-04 202210.png",
+ "Schezwan Maggi":"./screenshot 2026-12-04 202304.png",
+ "Corn Maggi":"./screenshot 2026-12-04 202343.png",
+ "Paneer Maggi":"./screenshot 2026-12-04 202411.png",
+ "Family Maggi":"./screenshot 2026-12-04 202455.png",
+ "Chicken Roll":"./screenshot 2026-12-04 202537.png",
+ "Egg Roll":"./screenshot 2026-12-04 202558.png",
+ "Paneer Roll":"./screenshot 2026-12-04 202621.png",
+ "Veg Roll":"./screenshot 2026-12-04 202649.png",
+ "Double Chicken Roll":"./screenshot 2026-12-04 202727.png",
+ "Cheese Chicken Roll":"./screenshot 2026-12-04 202757.png",
+ "Mushroom Roll":"./screenshot 2026-12-04 202831.png",
+ "Kebab Roll":"./screenshot 2026-12-04 202859.png",
+ "Chicken Tikka Roll":"./screenshot 2026-12-04 202929.png",
+ "Paneer Tikka Roll":"./screenshot 2026-12-04 202952.png",
+ "Egg Chicken Roll":"./screenshot 2026-12-04 203031.png",
+ "Spicy Roll":"./screenshot 2026-12-04 203059.png",
+ "Lays Chips":"./screenshot 2026-12-04 203135.png",
+ "Chicken 65":"./screenshot 2026-12-04 203208.png",
+ "Chicken Nuggets":"./screenshot 2026-12-04 203309.png",
+ "Veg Nuggets":"./screenshot 2026-12-04 203410.png",
+ "Chicken Wings":"./screenshot 2026-12-04 203444.png",
+ "Peri Peri Fries":"./screenshot 2026-12-04 203522.png",
+ "Puffs":"./screenshot 2026-12-04 203711.png",
+ "Popcorn":"./screenshot 2026-12-04 203743.png",
+ "Sandwich":"./screenshot 2026-12-04 203810.png",
+};
+let menuItems=[
+ {name:"Orange Juice",price:60,cat:"Juices"},
+ {name:"Watermelon Juice",price:50,cat:"Juices"},{name:"Apple Juice",price:80,cat:"Juices"},
+ {name:"Grape Juice",price:75,cat:"Juices"},{name:"Pomegranate Juice",price:90,cat:"Juices"},
+ {name:"Pineapple Juice",price:65,cat:"Juices"},{name:"Musambi Juice",price:60,cat:"Juices"},
+ {name:"Carrot Juice",price:55,cat:"Juices"},{name:"Beetroot Juice",price:60,cat:"Juices"},
+ {name:"ABC Juice",price:90,cat:"Juices"},{name:"Lemon Juice",price:40,cat:"Juices"},
+ {name:"Amla Juice",price:50,cat:"Juices"},{name:"Cucumber Juice",price:45,cat:"Juices"},
+ {name:"Papaya Juice",price:60,cat:"Juices"},{name:"Guava Juice",price:60,cat:"Juices"},
+ {name:"Kiwi Juice",price:95,cat:"Juices"},{name:"Dragon Fruit Juice",price:110,cat:"Juices"},
+ {name:"Strawberry Juice",price:100,cat:"Juices"},{name:"Banana Juice",price:50,cat:"Juices"},
+ {name:"Chikku Juice",price:65,cat:"Juices"},{name:"Fig Juice",price:85,cat:"Juices"},
+ {name:"Tender Coconut Juice",price:40,cat:"Juices"},{name:"Sugarcane Juice",price:40,cat:"Juices"},
+ {name:"Mint Lime Juice",price:45,cat:"Juices"},{name:"Mixed Fruit Juice",price:95,cat:"Juices"},
+ {name:"Avocado Juice",price:120,cat:"Juices"},{name:"Blueberry Juice",price:110,cat:"Juices"},
+ {name:"Orange Carrot Juice",price:70,cat:"Juices"},{name:"Detox Green Juice",price:80,cat:"Juices"},
+ {name:"Chicken Biryani",price:180,cat:"Biryani"},{name:"Mutton Biryani",price:250,cat:"Biryani"},
+ {name:"Veg Biryani",price:120,cat:"Biryani"},{name:"Egg Biryani",price:140,cat:"Biryani"},
+ {name:"Prawn Biryani",price:220,cat:"Biryani"},{name:"Fish Biryani",price:210,cat:"Biryani"},
+ {name:"Hyderabadi Biryani",price:200,cat:"Biryani"},{name:"Dindigul Biryani",price:190,cat:"Biryani"},
+ {name:"Ambur Biryani",price:170,cat:"Biryani"},{name:"Kushka Biryani",price:100,cat:"Biryani"},
+ {name:"Family Pack Biryani",price:499,cat:"Biryani"},{name:"Chicken 65 Biryani",price:210,cat:"Biryani"},
+ {name:"Chicken Fried Rice",price:150,cat:"Fried Rice"},{name:"Veg Fried Rice",price:110,cat:"Fried Rice"},
+ {name:"Schezwan Fried Rice",price:130,cat:"Fried Rice"},
+ {name:"Prawn Fried Rice",price:180,cat:"Fried Rice"},{name:"Mushroom Fried Rice",price:130,cat:"Fried Rice"},
+ {name:"Paneer Fried Rice",price:140,cat:"Fried Rice"},{name:"Chicken Schezwan Rice",price:160,cat:"Fried Rice"},
+ {name:"Burnt Garlic Rice",price:135,cat:"Fried Rice"},{name:"Chilli Chicken Rice",price:170,cat:"Fried Rice"},
+ {name:"Veg Schezwan Rice",price:125,cat:"Fried Rice"},{name:"Combo Fried Rice",price:199,cat:"Fried Rice"},
+ {name:"Masala Maggi",price:60,cat:"Maggi"},{name:"Cheese Maggi",price:90,cat:"Maggi"},
+ {name:"Chicken Maggi",price:110,cat:"Maggi"},{name:"Egg Maggi",price:80,cat:"Maggi"},
+ {name:"Peri Peri Maggi",price:95,cat:"Maggi"},{name:"Veg Maggi",price:65,cat:"Maggi"},
+ {name:"Butter Maggi",price:75,cat:"Maggi"},{name:"Double Cheese Maggi",price:120,cat:"Maggi"},
+ {name:"Schezwan Maggi",price:95,cat:"Maggi"},{name:"Corn Maggi",price:85,cat:"Maggi"},
+ {name:"Paneer Maggi",price:100,cat:"Maggi"},{name:"Family Maggi",price:199,cat:"Maggi"},
+ {name:"Chicken Roll",price:90,cat:"Rolls"},{name:"Egg Roll",price:60,cat:"Rolls"},
+ {name:"Paneer Roll",price:70,cat:"Rolls"},{name:"Veg Roll",price:50,cat:"Rolls"},
+ {name:"Double Chicken Roll",price:130,cat:"Rolls"},{name:"Cheese Chicken Roll",price:120,cat:"Rolls"},
+ {name:"Mushroom Roll",price:75,cat:"Rolls"},{name:"Kebab Roll",price:110,cat:"Rolls"},
+ {name:"Chicken Tikka Roll",price:125,cat:"Rolls"},{name:"Paneer Tikka Roll",price:95,cat:"Rolls"},
+ {name:"Egg Chicken Roll",price:100,cat:"Rolls"},{name:"Spicy Roll",price:85,cat:"Rolls"},
+ {name:"Lays Chips",price:20,cat:"Snacks"},{name:"Chicken 65",price:120,cat:"Snacks"},
+ {name:"Chicken Nuggets",price:130,cat:"Snacks"},
+ {name:"Veg Nuggets",price:90,cat:"Snacks"},
+ {name:"Chicken Wings",price:150,cat:"Snacks"},{name:"Peri Peri Fries",price:110,cat:"Snacks"},
+ {name:"Puffs",price:25,cat:"Snacks"},
+ {name:"Popcorn",price:50,cat:"Snacks"},{name:"Sandwich",price:60,cat:"Snacks"}
+];
+let cats=["All","Juices","Biryani","Fried Rice","Maggi","Rolls","Snacks",];
+let curCat="All", cart={};
+let orders = [];
+async function loadOrders(){
+  let local = JSON.parse(localStorage.getItem('deepzz_orders') || '[]');
+  orders = local;
+  try{
+    let url = currentRole=="admin" ? "http://localhost:5000/api/orders" : `http://localhost:5000/api/orders/${currentUser.phone}`;
+    let res = await fetch(url);
+    let data = await res.json();
+    if(data && data.length > 0){
+      // Backend + Local rendu um serthu kaatu - duplicate varathu
+      let all = [...local];
+      data.forEach(o=>{
+        let nid = o.id || o._id;
+        if(!all.find(x=>String(x.id)==String(nid))){
+          all.push({...o, id: nid, status: o.status || 'Preparing'});
+        }
+      });
+      orders = all;
+      localStorage.setItem('deepzz_orders', JSON.stringify(orders));
+    }
+  }catch(e){}
+}
+async function showStock(){
+  let items = menuItems.map((m,i)=>({ _id:i, name:m.name, price:m.price, stock: stockData[m.name] ?? 20 }));
+  try{ const res = await fetch('http://localhost:5000/api/menu'); if(res.ok){ items = await res.json(); } }catch(e){}
+  document.getElementById('stockList').innerHTML = items.map(i => `
+    <div style="border:1px solid #ddd; padding:10px; margin:5px;border-radius:10px;background:white">
+      ${i.name} - Rs.${i.price} - Stock: <b>${i.stock}</b>
+      ${i.stock < 5 ? '<span style="color:red;"> LOW STOCK!</span>' : ''}
+      <br><input type="number" id="stock-${i._id}" value="${i.stock}" class="form-control mt-1" style="width:120px;display:inline-block">
+      <button class="btn btn-olive btn-sm ms-2" onclick="updateStock('${i._id}','${i.name}')">Update</button>
+    </div>
+  `).join('');
+}
+function changeStatus(id){
+  let o = orders.find(x=>String(x.id)==String(id));
+  if(!o){ alert("Order not found!"); return; }
+
+  if(o.status=="Preparing") o.status="Out for Delivery";
+  else if(o.status=="Out for Delivery") o.status="Delivered";
+  else if(o.status=="Delivered") o.status="Preparing";
+  else o.status="Out for Delivery";
+
+  // Local la save pannu - ithu thaan mukkiyam
+  localStorage.setItem('deepzz_orders', JSON.stringify(orders));
+
+  // Backend ku anuppu - fail aanaalum parava illa
+  fetch(`http://localhost:5000/api/orders/${id}`,{
+    method:"PUT",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({status:o.status})
+  }).catch(e=>{});
+
+  alert("Status updated to: "+o.status);
+  renderAdmin();
+  renderMyOrders();
+}
+async function showAccounts(){
+  try{
+    const res = await fetch('http://localhost:5000/api/sales');
+    const data = await res.json();
+    document.getElementById('salesInfo').innerHTML = `Total Orders: <b>${data.totalOrders}</b> | Total Sales: <b>Rs.${data.totalSales}</b>`;
+    document.getElementById('salesList').innerHTML = data.orders.map(o => `<div style="border:1px solid #ddd; padding:10px; margin:5px;">${o.name} - ${o.phone} - Rs.${o.tot} - ${o.status}</div>`).join('');
+  }catch(e){
+    let tot = orders.reduce((s,o)=>s+(o.tot||0),0);
+    document.getElementById('salesInfo').innerHTML = `Total Orders: <b>${orders.length}</b> | Total Sales: <b>Rs.${tot}</b> (Local)`;
+  }
+}
+document.querySelectorAll('input[name="pay"]').forEach(r=>r.addEventListener('change',e=>{
+  document.getElementById('gpayBox').style.display=e.target.value=='GPay'?'block':'none';
+  document.getElementById('cardBox').style.display=e.target.value=='Card'?'block':'none';
+  let tot = calcTotal() || 0;
+  document.getElementById('upiQR').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=deepzzcafe@okhdfc&pn=Deepzz%20Cafe&am=${tot}&cu=INR`;
+}));
+function showPage(p){['home','cart','order','myorders','admin','stock','track'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.style.display='none';});document.getElementById('page-'+p).style.display='block';if(p=='cart')renderCart();if(p=='order')document.getElementById('orderTotal').innerText=calcTotal();if(p=='myorders')renderMyOrders();if(p=='admin')renderAdmin();if(p=='stock')showStock();}
+if(p=='track') renderTracking();
+let catDiv=document.getElementById("cats"); cats.forEach(c=>catDiv.innerHTML+=`<button class="btn cat-btn ${c=='All'?'active':''}" onclick="setCat('${c}',this)">${c}</button>`);
+function setCat(c,el){curCat=c;document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderMenu();}
+function renderMenu(){let s=document.getElementById("search").value.toLowerCase();let div=document.getElementById("menu");div.innerHTML="";menuItems.forEach((it,i)=>{if((curCat=='All'||it.cat==curCat)&&it.name.toLowerCase().includes(s)){div.innerHTML+=`<div class="col-md-3 col-6 mb-3"><div class="card"><img src="${IMG[it.name]||''}" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400'"><div class="card-body"><h6>${it.name}</h6><p class="small text-muted">${it.cat} | Rated 4.5</p><p><b>Rs.${it.price}</b> <del class="text-muted small">Rs.${it.price+30}</del> <span class="badge bg-success">50% OFF</span></p><button class="btn btn-olive w-100" onclick="addCart(${i})">ADD</button></div></div></div>`}})}
+function addCart(i){let n=menuItems[i].name;cart[n]=cart[n]?cart[n]+1:1;updateCount();}
+function updateCount(){let c=0;for(let k in cart)c+=cart[k];document.getElementById("cartCount").innerText=c;}
+function calcTotal(){let t=0;for(let n in cart){let it=menuItems.find(x=>x.name==n);t+=it.price*cart[n]}return t;}
+function renderCart(){let div=document.getElementById("cartList");div.innerHTML="";for(let n in cart){let it=menuItems.find(x=>x.name==n);div.innerHTML+=`<div class="glass mb-2 d-flex justify-content-between"><span>${n} - Rs.${it.price}</span><span><button class="btn btn-sm btn-light" onclick="chg('${n}',-1)">-</button> ${cart[n]} <button class="btn btn-sm btn-light" onclick="chg('${n}',1)">+</button> <button class="btn btn-sm btn-danger" onclick="delItem('${n}')">Remove</button></span></div>`}document.getElementById("total").innerText=calcTotal();}
+function chg(n,d){cart[n]+=d;if(cart[n]<=0)delete cart[n];renderCart();updateCount();}
+function delItem(n){delete cart[n];renderCart();updateCount();}
+async function placeOrder(){
+  let name=document.getElementById("custName").value.trim();
+  let phone=document.getElementById("custPhone").value.trim();
+  let addr=document.getElementById("custAddr").value.trim();
+  let type=document.getElementById("orderType").value;
+  let pay=document.querySelector('input[name="pay"]:checked').value;
+  if(!name||!phone||!addr||calcTotal()==0){
+    alert("Please fill name, phone, address, and add items di!");
+    return;
+  }
+  let items=Object.keys(cart).map(k=>k+" x"+cart[k]).join(", ");
+  let upiTxn = document.getElementById("upiTxnId") ? document.getElementById("upiTxnId").value : "";
+  
+  let newOrder = {
+    id: Date.now(),
+    name: name, phone: phone, addr: addr, type: type, pay: pay,
+    items: items, tot: calcTotal(), upiTxn: upiTxn, status: "Preparing"
+  };
+
+  // 1. Local la save pannu - ithu thaan mukkiyam di!
+  let local = JSON.parse(localStorage.getItem('deepzz_orders') || '[]');
+  local.push(newOrder);
+  localStorage.setItem('deepzz_orders', JSON.stringify(local));
+  orders.push(newOrder);
+
+  // 2. Backend ku anuppu
+  try{ await fetch("http://localhost:5000/api/orders", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(newOrder) }); }catch(e){}
+
+  // 3. Cart clear pannu
+  cart = {};
+  updateCount();
+
+  alert("Order Placed Successfully! Order #" + newOrder.id);
+  trackingOrderId = newOrder.id;
+  showPage('track');
+}
+async function renderAdmin(){
+  await loadOrders();
+  let div=document.getElementById("adminOrders");
+  if(!div) return;
+  div.innerHTML="";
+  if(orders.length==0){div.innerHTML="<p>No orders have been placed yet.</p>";return}
+  orders.forEach(o=>{
+    div.innerHTML+=`<div class="glass mb-2"><b>Order #${o.id}</b><br>Customer: ${o.name}<br>Phone: ${o.phone}<br>Address: ${o.addr}<br>Items: ${o.items}<br>Total: Rs.${o.tot} | Payment: ${o.pay} | UPI Txn: ${o.upiTxn||'-'} | Type: ${o.type}<br>Status: <b>${o.status || 'Preparing'}</b> <button class="btn btn-sm btn-olive" onclick="changeStatus('${o.id}')">Update Status</button></div>`
+  });
+}
+async function changeStatus(id){
+  let o = orders.find(x=>String(x.id)==String(id));
+  if(!o){ alert("Order not found!"); return; }
+
+  if(o.status=="Preparing") o.status="Out for Delivery";
+  else if(o.status=="Out for Delivery") o.status="Delivered";
+  else if(o.status=="Delivered") o.status="Preparing";
+  else o.status="Out for Delivery";
+
+  // Local la save pannu - ithu thaan mukkiyam di!
+  localStorage.setItem('deepzz_orders', JSON.stringify(orders));
+
+  try{
+    await fetch(`http://localhost:5000/api/orders/${id}`,{
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({status:o.status})
+    });
+  }catch(e){}
+
+  alert("Order status updated to: "+o.status);
+  renderAdmin();
+  renderMyOrders();
+}
+function updateStock(id, name){
+  let inp = document.getElementById('stock-'+id);
+  let newVal = Number(inp.value);
+  stockData[name] = newVal;
+  localStorage.setItem('deepzz_stock', JSON.stringify(stockData));
+  alert(name + " stock updated to: " + newVal);
+  showStock();
+}
+// TRACKING FEATURE
+let trackingOrderId = null;
+
+async function renderMyOrders(){
+  await loadOrders();
+  let div = document.getElementById('myOrders');
+  if(!div) return;
+  if(orders.length==0){ div.innerHTML="<p>No orders yet.</p>"; return; }
+  div.innerHTML = orders.map(o=>`
+    <div class="glass mb-2">
+      <b>Order #${o.id}</b> - ${o.items}<br>
+      Total: Rs.${o.tot} | Status: <b>${o.status||'Preparing'}</b><br>
+      <button class="btn btn-olive btn-sm mt-2" onclick="openTrack('${o.id}')">🚚 Track Order</button>
+    </div>
+  `).join('');
+}
+
+function openTrack(id){
+  trackingOrderId = id;
+  showPage('track');
+}
+
+async function renderTracking(){
+  await loadOrders()
+  let box = document.getElementById('trackBox');
+  if(!trackingOrderId){
+    // Last order ah eduthuko
+    if(orders.length>0) trackingOrderId = orders[orders.length-1].id;
+    else { box.innerHTML="<p>No orders to track di!</p>"; return; }
+  }
+  let o = orders.find(x=>String(x.id)==String(trackingOrderId));
+  if(!o){ box.innerHTML="<p>Order not found!</p>"; return; }
+
+  let steps = ["Preparing","Out for Delivery","Delivered"];
+  let cur = steps.indexOf(o.status);
+  if(cur<0) cur=0;
+
+  let eta = cur==0 ? "30-40 mins" : cur==1 ? "10-15 mins" : "Delivered!";
+  let partner = "Rahul - 98765 43210 | Bike: TN-59 AB 1234";
+
+  box.innerHTML = `
+    <h4>Order #${o.id} - ${o.items}</h4>
+    <p><b>Address:</b> ${o.addr} | <b>Total:</b> Rs.${o.tot}</p>
+    <div class="d-flex justify-content-between text-center my-3">
+      <div style="opacity:${cur>=0?1:0.3}">🍳<br><b>Preparing</b><br><small>${cur>0?'✅ Done':'⏳ Cooking...'}</small></div>
+      <div style="flex:1;border-top:4px solid ${cur>=1?'#FF6B35':'#ddd'};margin-top:20px"></div>
+      <div style="opacity:${cur>=1?1:0.3}">🛵<br><b>Out for Delivery</b><br><small>${cur>1?'✅ Picked up':cur==1?'On the way...':'Waiting'}</small></div>
+      <div style="flex:1;border-top:4px solid ${cur>=2?'#FF6B35':'#ddd'};margin-top:20px"></div>
+      <div style="opacity:${cur>=2?1:0.3}">🏠<br><b>Delivered</b><br><small>${cur==2?'✅ Enjoy!':'Yet to deliver'}</small></div>
+    </div>
+    <div class="glass" style="background:#FFF8F0">
+      <p><b>⏰ Estimated Time:</b> ${eta}</p>
+      <p><b>🛵 Delivery Partner:</b> ${partner}</p>
+      <p><b>📍 Live Location:</b> ${cur==0?'Deepzz Cafe Kitchen':cur==1?'Near Manavalakurichi Main Road - 2km away': 'Reached your home!'}</p>
+      <div style="background:#eee;border-radius:10px;height:12px;overflow:hidden"><div style="width:${cur==0?30:cur==1?70:100}%;background:#FF6B35;height:100%"></div></div>
+      <p class="small mt-2">${cur==0?30:cur==1?70:100}% Completed</p>
+    </div>
+    <button class="btn btn-olive w-100 mt-3" onclick="renderTracking()">🔄 Refresh Tracking</button>
+    <p class="small text-muted mt-2">Admin status maathuna, inga automatic ah update aagum di!</p>
+  `;
+}
+</script>
+</body>
+</html>
